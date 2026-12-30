@@ -1,0 +1,17 @@
+# QGIS / SQLite temporales
+*.gpkg-wal
+*.gpkg-shm
+*.qgz~
+*.qgs~
+.qgis*/
+# Python
+__pycache__/
+*.pyc
+# LaTeX
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+# Paquete de descarga (se publica como Release)
+dist/

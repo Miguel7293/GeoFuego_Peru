@@ -1,0 +1,429 @@
+% Informe del proyecto de fin de semestre: GeoFuego Perú
+% Compilar con XeLaTeX (o Tectonic):  tectonic informe.tex
+\documentclass[10pt,a4paper]{article}
+\usepackage[spanish,es-tabla,es-nodecimaldot]{babel}
+\usepackage{fontspec}
+\usepackage[a4paper,left=2.3cm,right=2.2cm,top=2.7cm,bottom=2.2cm,headheight=24pt,headsep=14pt]{geometry}
+\usepackage[table]{xcolor}
+\usepackage{graphicx,tikz,tabularx,array,booktabs,fancyhdr,lastpage,titlesec,microtype,ragged2e,enumitem,pdflscape,caption,float}
+\usetikzlibrary{positioning,arrows.meta,shapes.misc}
+\usepackage{hyperref,xurl}
+\usepackage{qrcode}
+% Dirección del repositorio. Si se deja vacía, el informe se compila sin QR ni enlaces.
+\def\repo{https://github.com/Miguel7293/GeoFuego_Peru}
+\newif\ifconrepo \ifx\repo\empty\conrepofalse\else\conrepotrue\fi
+% Área clicable del QR (4,3 x 4,3 cm). Se define aquí porque en el documento
+% babel-spanish convierte << y >> en comillas.
+\newcommand{\enlaceqr}{\special{pdf:ann width 4.3cm height 4.3cm depth 0cm << /Type /Annot /Subtype /Link /Border [0 0 0] /A << /S /URI /URI (\repo) >> >>}}
+
+% ---------- Tipografía ----------
+\setmainfont{FiraSans}[Extension=.otf,UprightFont=*-Light,BoldFont=*-SemiBold,ItalicFont=*-LightItalic,BoldItalicFont=*-SemiBoldItalic]
+\newfontfamily\titulo{FiraSans}[Extension=.otf,UprightFont=*-Medium,BoldFont=*-SemiBold,Ligatures=TeX]
+\newfontfamily\tituloligero{FiraSans}[Extension=.otf,UprightFont=*-Book,Ligatures=TeX]
+\newcommand{\espaciado}[2][9]{{\addfontfeature{LetterSpace=#1}#2}}
+
+% ---------- Colores de la plantilla ----------
+\definecolor{pizarra}{HTML}{4F7361}
+\definecolor{pizarraosc}{HTML}{2C4A3B}
+\definecolor{lineas}{HTML}{8FAE9F}
+\definecolor{papel}{HTML}{EDF1EE}
+\definecolor{tinta}{HTML}{2B2F38}
+\definecolor{gris}{HTML}{6B7280}
+\definecolor{fila}{HTML}{F2F5F3}
+\definecolor{borde}{HTML}{D3DDD7}
+\definecolor{superf}{HTML}{EDA100}
+\definecolor{interm}{HTML}{E34948}
+\definecolor{profun}{HTML}{2A78D6}
+
+\hypersetup{colorlinks=true,urlcolor=pizarra,linkcolor=pizarraosc,citecolor=pizarraosc,
+  pdftitle={GeoFuego Perú: atlas geoespacial de focos de calor e incendios del Perú},
+  pdfauthor={Maria Vanesa Yucra Mendoza},pdfsubject={Ciencia de Datos - Proyecto de fin de semestre}}
+
+\color{tinta}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\renewcommand{\baselinestretch}{1.12}
+\setlength{\emergencystretch}{2em}
+\captionsetup{font={small},labelfont={bf,color=pizarraosc},skip=5pt}
+\setlist{itemsep=2pt,topsep=3pt,leftmargin=1.3em}
+
+% ---------- Títulos de sección ----------
+\newcommand{\cuadrito}{\tikz[baseline=-0.6ex]\draw[pizarra,line width=0.9pt,rounded corners=1.2pt,rotate=12] (0,0) rectangle (0.24,0.24);}
+\titleformat{\section}{\titulo\Large\color{pizarraosc}}{\cuadrito\hspace{0.45em}\thesection.}{0.5em}{\espaciado[4]}[\vspace{2pt}{\color{lineas}\titlerule[0.6pt]}]
+\titlespacing*{\section}{0pt}{14pt}{9pt}
+\titleformat{\subsection}{\titulo\normalsize\color{pizarra}}{\thesubsection}{0.6em}{}
+\titlespacing*{\subsection}{0pt}{9pt}{3pt}
+
+% ---------- Cabecera y pie ----------
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\raisebox{-0.3\height}{\includegraphics[height=0.62cm]{figuras/escudo_unap.png}}\hspace{0.5em}{\titulo\footnotesize\color{pizarra}\espaciado[6]{GEOFUEGO PERÚ}}}
+\fancyhead[R]{\tituloligero\footnotesize\color{gris}Ciencia de Datos \textbullet\ UNA Puno}
+\fancyfoot[L]{\tituloligero\footnotesize\color{gris}Maria Vanesa Yucra Mendoza}
+\fancyfoot[R]{\tituloligero\footnotesize\color{gris}\thepage\ / \pageref*{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{lineas}\leaders\hrule height \headrulewidth\hfill}}
+\fancypagestyle{horizontal}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}}
+
+% ---------- Tablas ----------
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{5pt}
+\arrayrulecolor{borde}
+\newcolumntype{Y}{>{\RaggedRight\arraybackslash}X}
+\newcolumntype{L}[1]{>{\RaggedRight\arraybackslash}p{#1}}
+\newcommand{\cab}[1]{\textcolor{white}{\titulo #1}}
+\newcommand{\punto}[1]{\tikz[baseline=-0.6ex]\fill[#1] (0,0) circle (0.11);}
+
+% ---------- Cuadrados decorativos de la portada ----------
+% Cada \cuadros dibuja n cuadrados de contorno agrupados hacia una esquina.
+\newcommand{\cuadros}[5]{% #1 x0, #2 y0, #3 dirección x (±1), #4 dirección y (±1), #5 semilla
+  \pgfmathsetseed{#5}
+  \foreach \i in {1,...,30}{
+    \pgfmathsetmacro{\r}{rnd}\pgfmathsetmacro{\s}{rnd}
+    \pgfmathsetmacro{\px}{#1 + #3*(0.4 + 8.2*\r^1.7)}
+    \pgfmathsetmacro{\py}{#2 + #4*(0.4 + 5.6*\s^1.7*(1-0.5*\r))}
+    \pgfmathsetmacro{\lado}{0.3 + 1.5*rnd*(1-0.6*\r)}
+    \pgfmathsetmacro{\giro}{-25 + 50*rnd}
+    \pgfmathsetmacro{\op}{0.45 + 0.5*rnd}
+    \draw[lineas,line width=0.7pt,rounded corners=2pt,opacity=\op,rotate around={\giro:(\px,\py)}]
+      (\px-\lado/2,\py-\lado/2) rectangle (\px+\lado/2,\py+\lado/2);
+  }}
+
+\begin{document}
+
+% =====================================================================
+% PORTADA
+% =====================================================================
+\begin{titlepage}
+\pagecolor{papel}
+\begin{tikzpicture}[remember picture,overlay,shift={(current page.south west)}]
+  \cuadros{21.0}{29.7}{-1}{-1}{17}
+  \cuadros{0}{0}{1}{1}{58}
+  \node at (10.5,22.35) {\includegraphics[height=3.9cm]{figuras/escudo_unap.png}};
+  \node[pizarra,font=\titulo\large] at (10.5,18.75) {\espaciado[10]{PROYECTO DE FIN DE SEMESTRE}};
+  \node[pizarra,font=\titulo\fontsize{46}{52}\selectfont,align=center] at (10.5,16.15) {\espaciado[12]{GEOFUEGO}\\\espaciado[12]{PERÚ}};
+  \node[pizarraosc,font=\tituloligero\large] at (10.5,13.6) {Atlas geoespacial de focos de calor e incendios del Perú, 2003--2025};
+  \node[pizarra,font=\titulo\large] at (10.5,12.4) {\espaciado[8]{MARIA VANESA YUCRA MENDOZA}};
+  \node[pizarraosc,font=\tituloligero\small,align=center] at (10.5,10.3) {\espaciado[3]{UNIVERSIDAD NACIONAL DEL ALTIPLANO -- PUNO}\\[2pt]
+     Escuela Profesional de Ingeniería de Sistemas\\[4pt] Asignatura: Ciencia de Datos \quad\textbullet\quad Docente: Dr. Pablo Cesar Tapia Catacora};
+  \ifconrepo
+  % QR del repositorio. XeTeX solo enlaza texto con \href, así que el área clicable
+  % del QR se crea con una anotación de enlace de xdvipdfmx de 4,3 x 4,3 cm.
+  \fill[white,draw=lineas,line width=0.6pt,rounded corners=6pt] (8.35,4.05) rectangle (12.65,8.35);
+  \node at (10.5,6.2) {\qrcode[height=3.8cm,nolink]{\repo}};
+  \node[inner sep=0pt,anchor=south west] at (8.35,4.05) {\enlaceqr};
+  \node[pizarraosc,font=\tituloligero\footnotesize,align=center] at (10.5,3.55) {Escanea el código o haz clic para abrir el repositorio\\[2pt]
+     {\color{pizarra}\footnotesize\url{\repo}}};
+  \fi
+  \node[pizarra,font=\titulo\large,anchor=east] at (18.4,1.8) {\espaciado[4]{Diciembre 2026}};
+\end{tikzpicture}
+\end{titlepage}
+\nopagecolor
+\setcounter{page}{1}
+
+% =====================================================================
+\section*{\cuadrito\hspace{0.45em}\espaciado[4]{Resumen}}
+\addcontentsline{toc}{section}{Resumen}
+\textbf{GeoFuego Perú} es un atlas geoespacial construido en QGIS que responde a una pregunta concreta: \emph{¿dónde y cuándo arde el Perú, con qué intensidad y qué relación guarda eso con la altitud, las carreteras y las áreas protegidas?} Se integraron datos abiertos de cinco fuentes: los focos de calor del sensor MODIS que publica la NASA (FIRMS), con 348\,942 registros entre 2003 y 2025; un modelo de altitud; las áreas naturales protegidas del SERNANP; los límites y carreteras de Natural Earth, y una imagen satelital de Esri. Los datos se depuraron y enriquecieron con Python (GeoPandas), se guardaron en un solo GeoPackage de seis capas y se presentaron en un proyecto de QGIS con doce capas en cuatro grupos, cinco composiciones cartográficas y una animación temporal.
+
+Los mapas muestran cuatro patrones. Cinco departamentos de la selva alta y central (Huánuco, San Martín, Pasco, Junín y Ucayali) reúnen el 60\,\% de los focos en el 20\,\% del territorio. De los 20 incendios más intensos, 13 ocurrieron por encima de los 2\,500\,m. En las tierras bajas, los focos están mucho más cerca de las carreteras de lo que se esperaría al azar. Y solo el 1,3\,\% cae dentro de áreas protegidas, que cubren el 14,5\,\% del país. El fuego es, además, muy estacional: tres de cada cuatro focos ocurren entre agosto y octubre.
+
+\ifconrepo
+\vspace{4pt}
+{\small\textbf{Repositorio:} \url{\repo}}
+\fi
+
+\vspace{6pt}
+{\small\setlength{\parskip}{0pt}\setcounter{tocdepth}{1}\tableofcontents}
+
+% =====================================================================
+\section{Idea del proyecto}
+\subsection{Problema}
+Cada año, durante la estación seca, miles de quemas e incendios afectan bosques, pastizales y cultivos del Perú. Los satélites los registran a diario, pero el resultado es una tabla con cientos de miles de filas de latitud, longitud, fecha y potencia, en la que es imposible ver dónde se concentra el fuego, en qué meses llega a cada zona o si respeta las áreas protegidas. El problema que aborda el proyecto es \textbf{convertir ese registro en información geográfica que se pueda leer sobre un mapa real}.
+
+\subsection{Objetivo general}
+Construir en QGIS un atlas geoespacial de los focos de calor del Perú (2003--2025) que permita identificar patrones espaciales y temporales y relacionarlos con la altitud, las carreteras y las áreas naturales protegidas.
+
+\subsection{Objetivos específicos}
+\begin{enumerate}
+  \item Seleccionar datasets espaciales abiertos y confiables sobre focos de calor, altitud, áreas protegidas, carreteras y división política.
+  \item Preprocesar los datos: descartar detecciones que no son fuego de vegetación o son poco confiables, crear variables derivadas y cruzarlas espacialmente.
+  \item Organizar la información en capas dentro de un GeoPackage y de un proyecto de QGIS.
+  \item Diseñar visualizaciones claras (colores, tamaños, etiquetas, coropletas y composiciones) que pongan en evidencia los patrones.
+  \item Documentar los hallazgos y dejar el proyecto listo para reproducirse.
+\end{enumerate}
+
+\subsection{Preguntas guía}
+\begin{enumerate}[label=P\arabic*.]
+  \item ¿Cómo se reparten los focos de calor según la altitud?
+  \item ¿Dónde ocurren los incendios más intensos?
+  \item ¿Qué departamentos concentran más focos en relación con su superficie?
+  \item ¿Qué relación tiene el fuego con las carreteras y las áreas protegidas?
+  \item ¿Cuándo arde cada zona del país?
+  \item ¿Cómo es el fuego en Puno, sede de la universidad?
+\end{enumerate}
+
+\subsection{Alcance}
+El análisis es \textbf{descriptivo y espacial}: identifica concentraciones y patrones, pero no mide el área quemada, no determina la causa de cada incendio ni predice nuevos. Se trabaja a escala nacional, departamental (25 departamentos) y con acercamientos a la selva central y al departamento de Puno.
+
+% =====================================================================
+\section{Datasets seleccionados}
+Se priorizaron fuentes oficiales o de referencia científica, de libre acceso y con información geográfica explícita. La Tabla~\ref{tab:datos} resume cada una.
+
+\begin{table}[H]\centering\small
+\caption{Fuentes de datos del proyecto.}\label{tab:datos}
+\rowcolors{2}{fila}{white}
+\begin{tabularx}{\textwidth}{|L{3.1cm}|L{3.3cm}|L{1.7cm}|Y|}
+\hline\rowcolor{pizarra}
+\cab{Dataset} & \cab{Institución} & \cab{Formato} & \cab{Contenido y uso en el proyecto} \\\hline
+Focos de calor MODIS, Colección 6.1, 2003--2025 & NASA, Fire Information for Resource Management System (FIRMS) & CSV, uno por año & 348\,942 detecciones con fecha, hora, latitud, longitud, confianza, potencia radiativa (FRP) y tipo. \textbf{Dataset principal.} \\\hline
+Altitud & Terrain Tiles (Mapzen, AWS Open Data) & PNG $\rightarrow$ GeoTIFF & Modelo de elevación con píxel de unos 600 m. Da la altitud de cada foco. \\\hline
+Áreas naturales protegidas (ANP) & SERNANP, servicio de descarga & GeoJSON (REST) & ANP definitivas de administración nacional. Se usan las 72 con 1 km$^2$ o más en tierra. \\\hline
+Carreteras & Natural Earth, escala 1:10 m & Shapefile & Carreteras principales, para medir la distancia de cada foco. \\\hline
+Departamentos y países & Natural Earth, escalas 1:10 m y 1:50 m & GeoJSON & Cruce espacial, coropleta y fondo del mapa temático. \\\hline
+Imagen satelital & Esri World Imagery & Teselas XYZ & Mapa base real (relieve, costa, lagos). También se incluye OpenStreetMap. \\\hline
+\end{tabularx}
+\end{table}
+
+\textbf{¿Qué es un foco de calor?} Es un píxel de aproximadamente 1\,km en el que el sensor MODIS, a bordo de los satélites Terra y Aqua, detecta una temperatura anómala \cite{giglio}. Un incendio grande puede generar varios focos, y una quema pequeña o breve puede no generar ninguno. La \textbf{potencia radiativa} (FRP, en megavatios) mide la energía que emite el fuego en ese instante y se usa aquí como indicador de intensidad. La serie comienza en 2003 porque es el primer año completo con los dos satélites en funcionamiento.
+
+% =====================================================================
+\section{Preprocesamiento y organización de los datos}
+\subsection{Flujo de trabajo}
+Todo el preprocesamiento está en el script \texttt{scripts/1\_preparar\_datos.py}, ejecutado con el intérprete de Python que trae QGIS (GeoPandas, pandas, Shapely y GDAL). La Figura~\ref{fig:flujo} resume el flujo.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=0.42cm and 0.42cm,
+  caja/.style={draw=pizarra,line width=0.7pt,rounded corners=3pt,fill=white,align=center,font=\footnotesize,minimum height=1.25cm,text width=2.35cm},
+  fin/.style={caja,fill=pizarra,text=white,font=\footnotesize\titulo},
+  flecha/.style={-{Stealth[length=5pt]},pizarra,line width=0.8pt}]
+\node[caja] (a) {\textbf{Descarga}\\23 CSV, GeoJSON\\y altitud};
+\node[caja,right=of a] (b) {\textbf{Limpieza}\\solo vegetación,\\confianza $\geq$ 30\,\%};
+\node[caja,right=of b] (c) {\textbf{Variables}\\mes, altitud y\\zona altitudinal};
+\node[caja,right=of c] (d) {\textbf{Cruce espacial}\\departamento,\\ANP y carreteras};
+\node[fin,right=of d] (e) {GeoPackage\\6 capas};
+\node[caja,below=0.55cm of d] (f) {\textbf{Resumen}\\por departamento\\y por ANP};
+\node[fin,below=0.55cm of e] (g) {Proyecto QGIS\\y mapas};
+\draw[flecha] (a)--(b); \draw[flecha] (b)--(c); \draw[flecha] (c)--(d); \draw[flecha] (d)--(e);
+\draw[flecha] (d)--(f); \draw[flecha] (f)--(e); \draw[flecha] (e)--(g);
+\end{tikzpicture}
+\caption{Flujo de preprocesamiento: de los archivos originales al proyecto de QGIS.}\label{fig:flujo}
+\end{figure}
+
+\subsection{Limpieza y decisiones de calidad}
+\begin{table}[H]\centering\small
+\caption{Problemas detectados y tratamiento aplicado.}\label{tab:limpieza}
+\rowcolors{2}{fila}{white}
+\begin{tabularx}{\textwidth}{|L{4.2cm}|L{1.7cm}|Y|}
+\hline\rowcolor{pizarra}
+\cab{Problema} & \cab{Registros} & \cab{Decisión y motivo} \\\hline
+Fuentes fijas en tierra (tipo 2) & 4\,111 & Se descartan: son puntos calientes permanentes, como instalaciones industriales, no incendios. \\\hline
+Volcanes activos (tipo 1) & 595 & Se descartan. Casi todos están sobre el volcán Sabancaya, en Arequipa. \\\hline
+Detecciones en el mar (tipo 3) & 150 & Se descartan: no son fuego de vegetación. \\\hline
+Confianza baja, menor que 30\,\% & 20\,206 & Se descartan, porque FIRMS las clasifica como de baja confianza. Quedan \textbf{323\,880 focos válidos}. \\\hline
+Registros duplicados & 0 & Se comprobó; no hubo que eliminar ninguno. \\\hline
+Varios píxeles sobre un mismo incendio & 371 $\rightarrow$ 257 & Solo en la capa de incendios extremos: se conserva el píxel más potente a menos de 15 km y 7 días. \\\hline
+Lima Metropolitana separada de Lima en Natural Earth & 1 polígono & Se unen (\emph{dissolve}) para obtener los 25 departamentos oficiales. \\\hline
+\end{tabularx}
+\end{table}
+
+\subsection{Variables derivadas}
+\begin{table}[H]\centering\small
+\caption{Variables creadas durante el preprocesamiento.}\label{tab:variables}
+\rowcolors{2}{fila}{white}
+\begin{tabularx}{\textwidth}{|L{3.4cm}|L{2.3cm}|Y|}
+\hline\rowcolor{pizarra}
+\cab{Variable} & \cab{Capa} & \cab{Cómo se obtiene} \\\hline
+\texttt{fecha\_utc}, \texttt{anio}, \texttt{mes} & focos & A partir de \texttt{acq\_date}. Permite la animación temporal. \\\hline
+\texttt{altitud\_m} & focos & Valor del modelo de elevación en la posición del foco. \\\hline
+\texttt{zona} & focos & Tierras bajas ($\leq$ 500 m), Laderas (500--2\,500 m) o Zona altoandina ($>$ 2\,500 m). \\\hline
+\texttt{departamento}, \texttt{anp} & focos & Unión espacial \emph{punto en polígono}. \texttt{anp} queda vacío si el foco está fuera de un área protegida. \\\hline
+\texttt{dist\_carretera\_km} & focos & Distancia mínima a una carretera principal, en UTM zona 18S (EPSG:32718). \\\hline
+\texttt{area\_km2} & departamentos, anp & Área en una proyección de áreas iguales (South America Albers, ESRI:102033). \\\hline
+\texttt{focos}, \texttt{focos\_100km2} & departamentos, anp & Número de focos y su densidad por cada 100 km$^2$. \\\hline
+\texttt{frp\_mediana\_mw}, \texttt{pct\_ago\_oct} & departamentos & Potencia mediana y porcentaje de focos entre agosto y octubre. \\\hline
+\end{tabularx}
+\end{table}
+
+\subsection{Sistemas de referencia}
+Cada operación usa el sistema adecuado: los datos se guardan en \textbf{WGS 84 (EPSG:4326)}; las distancias se miden en \textbf{UTM 18S (EPSG:32718)}; las áreas, en \textbf{Albers de áreas iguales}, y el proyecto se visualiza en \textbf{Web Mercator (EPSG:3857)}, el sistema de la imagen satelital.
+
+\subsection{Organización final: un GeoPackage}
+El resultado es \texttt{datos/focos\_peru.gpkg} (51 MB), un único archivo con seis capas: \texttt{focos} (323\,880 puntos), \texttt{extremos} (257 puntos), \texttt{departamentos} (25 polígonos con su resumen), \texttt{anp} (72 polígonos), \texttt{carreteras} (246 líneas) y \texttt{paises} (13 polígonos).
+
+% =====================================================================
+\section{Organización en capas en QGIS}
+El proyecto \texttt{GeoFuego\_Peru.qgz} se generó con el script \texttt{scripts/2\_crear\_proyecto\_qgis.py} (PyQGIS) y se abre directamente en QGIS 3.44. La Figura~\ref{fig:interfaz} muestra la interfaz con el árbol de capas, y la Tabla~\ref{tab:capas} detalla cada capa.
+
+\begin{table}[tbp]\centering\small
+\caption{Capas del proyecto, de arriba hacia abajo en el panel de QGIS.}\label{tab:capas}
+\rowcolors{2}{fila}{white}
+\begin{tabularx}{\textwidth}{|L{2.1cm}|L{4.6cm}|L{2.6cm}|Y|}
+\hline\rowcolor{pizarra}
+\cab{Grupo} & \cab{Capa} & \cab{Filtro} & \cab{Simbología} \\\hline
+Fuego & Incendios extremos & FRP $\geq$ 500 MW & Círculo con área proporcional a la potencia y color por zona. \\\hline
+Fuego & Focos de calor por altitud & -- & Punto con color por zona altitudinal, control temporal. \\\hline
+Fuego & Focos de calor (punto grande) & -- & Igual que la anterior, para acercamientos. \\\hline
+Fuego & Mapa de calor & -- & Densidad de kernel, de transparente a rojo. \\\hline
+Referencia & Departamento de Puno & \texttt{departamento = 'Puno'} & Contorno blanco grueso. \\\hline
+Referencia & Áreas naturales protegidas & -- & Relleno verde transparente y nombre. \\\hline
+Referencia & Carreteras principales & -- & Línea blanca. \\\hline
+Referencia & Límites departamentales & -- & Contorno blanco semitransparente. \\\hline
+Resumen & Focos por cada 100 km$^2$ & sin Callao & Coropleta en 5 clases, etiqueta con nombre y valor. \\\hline
+Resumen & Países vecinos & -- & Gris claro. \\\hline
+Mapas base & Imagen satelital (Esri) & -- & Teselas XYZ en línea. \\\hline
+Mapas base & OpenStreetMap & -- & Teselas XYZ en línea. \\\hline
+\end{tabularx}
+\end{table}
+
+\begin{figure}[tbp]\centering
+\includegraphics[width=\textwidth]{figuras/0_interfaz_qgis.jpg}
+\caption{Proyecto abierto en QGIS 3.44: panel de capas con cuatro grupos y focos de calor sobre la imagen satelital.}\label{fig:interfaz}
+\end{figure}
+
+\subsection{Rendimiento y escala de análisis}
+Con más de 300\,000 puntos, el rendimiento importa. Se aplicaron tres medidas:
+\begin{itemize}
+  \item \textbf{Una sola tabla de focos}: las capas de puntos y el mapa de calor leen la misma tabla con distinto estilo, sin copias.
+  \item \textbf{Agregación por departamento}: la coropleta resume los 323\,880 puntos en 25 polígonos, y los mapas de la selva central y Puno reducen el análisis a una zona.
+  \item \textbf{GeoPackage con índice espacial} y solo con las columnas necesarias, para que el archivo sea ligero.
+\end{itemize}
+
+\clearpage
+\section{Mejoras de visualización}
+Las decisiones de diseño buscan que cada mapa responda a una sola pregunta y que se lea sin explicación oral.
+\begin{itemize}
+  \item \textbf{Color por altitud}: \punto{superf}\,amarillo (tierras bajas), \punto{interm}\,rojo (laderas) y \punto{profun}\,azul (zona altoandina). Los tres colores significan lo mismo en todos los mapas y en el calendario.
+  \item \textbf{Tamaño por intensidad}: en los incendios extremos, el área del círculo es proporcional a la potencia radiativa.
+  \item \textbf{Puntos pequeños y semitransparentes}: evitan que cientos de miles de focos oculten el relieve.
+  \item \textbf{Coropleta normalizada}: se divide por el área para no confundir \emph{departamento grande} con \emph{departamento con mucho fuego}. Se usa un solo tono, de claro a oscuro.
+  \item \textbf{Composiciones con lectura}: cada mapa tiene un título que enuncia el hallazgo, un texto breve, leyenda, escala, norte, cuadrícula de coordenadas y fuentes.
+  \item \textbf{Animación temporal}: con el \emph{Controlador temporal} de QGIS los focos aparecen mes a mes, de 2003 a 2025, y se ve el pulso de cada estación seca.
+\end{itemize}
+
+% =====================================================================
+\section{Resultados}
+Las cinco composiciones de QGIS se presentan en páginas horizontales para leerlas a buen tamaño. Aquí se resume lo que se observa y se responde a cada pregunta guía.
+
+\subsection{Distribución de los focos por altitud (P1)}
+\begin{table}[H]\centering\small
+\caption{Focos de calor por zona altitudinal, 2003--2025.}\label{tab:zonas}
+\rowcolors{2}{fila}{white}
+\begin{tabular}{|l|r|r|r|r|r|}
+\hline\rowcolor{pizarra}
+\cab{Zona} & \cab{Focos} & \cab{\% focos} & \cab{\% territorio} & \cab{FRP mediana (MW)} & \cab{$\geq$ 500 MW por mil} \\\hline
+Tierras bajas ($\leq$ 500 m) & 199\,381 & 61,6 & 50,8 & 16,2 & 1,1 \\\hline
+Laderas (500--2\,500 m) & 82\,345 & 25,4 & 21,3 & 15,1 & 0,4 \\\hline
+Zona altoandina ($>$ 2\,500 m) & 42\,154 & 13,0 & 27,9 & 21,8 & 2,7 \\\hline
+\end{tabular}
+\end{table}
+El 62\,\% de los focos está por debajo de los 500\,m (Tabla~\ref{tab:zonas}). La Figura~\ref{fig:m1} muestra que no se reparten por toda la selva: se concentran en su borde occidental, junto a los Andes, y siguen los ríos y vías de Loreto y Madre de Dios. Gran parte de la Amazonía, lejos de esos ejes, casi no tiene focos. En la sierra hay menos de los que corresponderían a su superficie, aunque se extienden por toda la cordillera.
+
+\subsection{Los incendios más intensos (P2)}
+Hay 257 incendios con una potencia de 500 MW o más (Figura~\ref{fig:m3}): 159 en tierras bajas, 24 en laderas y 74 en la zona altoandina. En números absolutos dominan las tierras bajas, pero la proporción es distinta: en la zona altoandina, 2,7 de cada mil focos llegan a 500 MW, más del doble que en las tierras bajas. De los 20 incendios más intensos, 13 están por encima de los 2\,500\,m. El mayor se registró en Áncash el 29 de julio de 2023 (3\,820 MW, a unos 3\,500\,m), seguido de uno en La Libertad en septiembre de 2021 (2\,501 MW).
+
+\subsection{Densidad de focos por departamento (P3)}
+\begin{table}[H]\centering\small
+\caption{Departamentos con más y menos focos por cada 100 km$^2$, 2003--2025.}\label{tab:dep}
+\rowcolors{2}{fila}{white}
+\begin{tabular}{|l|r|r|r|r|}
+\hline\rowcolor{pizarra}
+\cab{Departamento} & \cab{Área (km$^2$)} & \cab{Focos} & \cab{Por 100 km$^2$} & \cab{\% ago.--oct.} \\\hline
+Huánuco & 36\,452 & 41\,196 & 113,0 & 87,0 \\\hline
+San Martín & 52\,693 & 55\,793 & 105,9 & 74,1 \\\hline
+Pasco & 23\,820 & 14\,862 & 62,4 & 82,2 \\\hline
+Junín & 44\,107 & 24\,399 & 55,3 & 77,1 \\\hline
+Ucayali & 103\,658 & 56\,456 & 54,5 & 84,2 \\\hline
+\multicolumn{5}{|c|}{\footnotesize\itshape\dots}\\\hline
+Puno & 71\,760 & 6\,507 & 9,1 & 64,5 \\\hline
+Loreto & 373\,790 & 27\,246 & 7,3 & 75,6 \\\hline
+Tacna & 15\,928 & 144 & 0,9 & 48,6 \\\hline
+\end{tabular}
+\end{table}
+Los cinco primeros departamentos reúnen el 60\,\% de los focos en el 20\,\% del territorio (Figura~\ref{fig:m2}). Normalizar cambia la lectura: Ucayali es el primero en cantidad, pero pasa al quinto lugar por área, y Loreto, con más de 27\,000 focos, queda entre los menos densos.
+
+\subsection{Carreteras y áreas protegidas (P4)}
+Para saber si los focos están \emph{cerca} de las carreteras hace falta un punto de comparación. Se generaron 90\,000 puntos al azar en el rectángulo que contiene al Perú, se conservaron los que caen dentro del país y se les midió la misma distancia.
+\begin{itemize}
+  \item En las \textbf{tierras bajas}, el 40\,\% de los focos está a 10\,km o menos de una carretera principal, frente al 11\,\% de los puntos al azar. La distancia mediana es de 14\,km en los focos y de 91\,km en los puntos al azar.
+  \item En las \textbf{laderas} (30\,\% frente a 23\,\%) y en la \textbf{zona altoandina} (37\,\% frente a 30\,\%) la diferencia es pequeña, porque allí casi todo el territorio tiene una carretera relativamente cerca.
+  \item En las \textbf{áreas protegidas} cae el 1,3\,\% de los focos (4\,332), aunque cubren el 14,5\,\% del territorio. La Figura~\ref{fig:m4} lo muestra en la selva central: el fuego llega hasta el límite de Cordillera Azul y casi no lo cruza. La excepción más clara es la Reserva Comunal El Sira, con 1\,109 focos, sobre todo en su extremo norte.
+\end{itemize}
+Este contraste no prueba por sí solo que la protección evite el fuego: muchas áreas protegidas también son remotas y tienen pocas vías de acceso. En la zona altoandina la diferencia es menor (4,0\,\% de los focos frente a 6,6\,\% del área).
+
+\subsection{El calendario del fuego (P5)}
+El 75\,\% de los focos ocurre entre agosto y octubre, pero cada zona tiene su ritmo (Figura~\ref{fig:calendario}):
+\begin{itemize}
+  \item En las \textbf{tierras bajas} el fuego es breve e intenso: septiembre concentra el 41\,\% de los focos del año.
+  \item En la \textbf{zona altoandina} empieza antes y dura más: el 53\,\% ocurre entre junio y agosto, y noviembre aún aporta el 11\,\%.
+  \item La \textbf{costa norte} es un caso aparte: bajo los 500\,m de Tumbes, Piura, Lambayeque y La Libertad hay focos todo el año, sin un mes que supere el 12\,\%. Es compatible con quemas agrícolas, aunque los datos no indican la causa.
+\end{itemize}
+Entre años la variación es grande: de 21\,017 focos en 2005 a 7\,666 en 2025, con una mediana de 13\,932. Dos de los picos, 2005 y 2010, coinciden con sequías severas en la Amazonía \cite{marengo}. No se aprecia una tendencia sostenida, y el valor bajo de 2025 debe tomarse con cautela, como se explica en las limitaciones.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figuras/5_calendario_del_fuego.jpg}
+\caption{Calendario del fuego. Arriba: porcentaje mensual de focos en cada zona altitudinal; abajo: focos por año.}\label{fig:calendario}
+\end{figure}
+
+\subsection{Acercamiento a Puno (P6)}
+En Puno hay 6\,507 focos (Figura~\ref{fig:m6}), y el 78\,\% (5\,043) está por encima de los 2\,500\,m. La temporada se adelanta: la mitad de los focos ocurre entre junio y agosto, frente al 40\,\% en el país. Los años con más focos fueron 2020 (673) y 2022 (647). En el mapa se distinguen tres sectores: la vertiente oriental de los Andes hacia la selva, el altiplano y las orillas del lago. La Reserva Nacional del Titicaca acumula 182 focos en 360\,km$^2$, la segunda densidad más alta entre las áreas protegidas de más de 50\,km$^2$.
+
+% ---------- Mapas en páginas horizontales ----------
+\newcommand{\mapa}[3]{%
+\begin{landscape}\thispagestyle{horizontal}
+\begin{figure}[p]\centering
+\includegraphics[width=\linewidth,height=0.86\textheight,keepaspectratio]{figuras/#1}
+\caption{#2}\label{#3}
+\end{figure}
+\end{landscape}}
+\mapa{1_focos_por_altitud.jpg}{Focos de calor por zona altitudinal sobre la imagen satelital (composición de QGIS).}{fig:m1}
+\mapa{2_densidad_por_departamento.jpg}{Focos de calor por cada 100 km$^2$ y por departamento (composición de QGIS).}{fig:m2}
+\mapa{3_incendios_extremos.jpg}{Los 257 incendios con potencia radiativa de 500 MW o más, 2003--2025 (composición de QGIS).}{fig:m3}
+\mapa{4_carreteras_y_areas_protegidas.jpg}{Focos, carreteras principales y áreas protegidas en la selva central (composición de QGIS).}{fig:m4}
+\mapa{6_puno_focos_altoandinos.jpg}{Acercamiento al departamento de Puno (composición de QGIS).}{fig:m6}
+
+% =====================================================================
+\section{Conclusiones}
+\begin{enumerate}
+  \item El fuego en el Perú tiene una estructura espacial clara: se concentra en el borde occidental de la selva, donde cinco departamentos reúnen el 60\,\% de los focos.
+  \item Cantidad e intensidad no coinciden: la selva baja tiene más focos, pero la mayoría de los incendios más potentes ocurre en la sierra.
+  \item Normalizar por área cambia la lectura: Huánuco y San Martín son los departamentos con más fuego por km$^2$, mientras que Ucayali, primero en cantidad, pasa al quinto lugar.
+  \item En las tierras bajas el fuego acompaña a las carreteras, y las áreas protegidas tienen diez veces menos focos de los que les corresponderían por su superficie.
+  \item El calendario depende de la altitud: la sierra arde antes y durante más meses que la selva baja, un dato útil para programar la prevención, también en Puno.
+\end{enumerate}
+
+\subsection{Limitaciones}
+\begin{itemize}
+  \item Un foco no equivale a un incendio ni a un área quemada: es un píxel de 1 km observado en el momento en que pasa el satélite. Las nubes y las quemas pequeñas o breves causan omisiones.
+  \item Los satélites Terra y Aqua están al final de su vida útil y su hora de paso ha cambiado en los últimos años, lo que puede afectar la comparación de los años recientes, en especial 2025.
+  \item Las carreteras de Natural Earth son solo las principales. No incluyen caminos locales ni vías forestales, por lo que la distancia real a una vía suele ser menor.
+  \item Se usan los límites actuales de las áreas protegidas para todo el periodo, aunque algunas se crearon después de 2003.
+  \item El píxel de altitud, de unos 600 m, puede asignar una zona equivocada en laderas muy empinadas.
+\end{itemize}
+
+\subsection{Trabajo futuro}
+Repetir el análisis con el sensor VIIRS (375 m), que detecta quemas más pequeñas; cruzar los focos con mapas de cobertura del suelo y de pérdida de bosque, e incorporar datos de lluvia para explicar las diferencias entre años.
+
+% =====================================================================
+\section{\ifconrepo Repositorio y reproducción\else Reproducción\fi}
+\ifconrepo El proyecto completo está en \url{\repo}. \fi Para abrir el proyecto:
+\begin{enumerate}
+  \item Descargar la carpeta completa del proyecto y descomprimirla. El \texttt{.qgz} \textbf{debe quedar junto a la carpeta} \texttt{datos/}, porque el proyecto usa rutas relativas.
+  \item Abrir \texttt{GeoFuego\_Peru.qgz} con QGIS 3.44 o posterior. Las capas vectoriales funcionan sin conexión; la imagen satelital y OpenStreetMap requieren internet.
+  \item Las composiciones están en \emph{Proyecto} $\rightarrow$ \emph{Composiciones}, y la animación en \emph{Ver} $\rightarrow$ \emph{Paneles} $\rightarrow$ \emph{Controlador temporal}.
+\end{enumerate}
+Para regenerar todo desde los datos originales se ejecutan, en orden, los tres scripts de la carpeta \texttt{scripts/} con el intérprete de QGIS (\texttt{python-qgis-ltr}). El proyecto se probó copiándolo a otra carpeta y todas las capas cargaron correctamente.
+
+% =====================================================================
+\clearpage
+\begin{thebibliography}{9}\small
+\bibitem{firms} NASA FIRMS (2026). \emph{MODIS Collection 6.1 Active Fire Data}, archivos anuales por país. Consultado el 30 de diciembre de 2026. \url{https://firms.modaps.eosdis.nasa.gov}
+\bibitem{giglio} Giglio, L., Schroeder, W. y Justice, C. O. (2016). The collection 6 MODIS active fire detection algorithm and fire products. \emph{Remote Sensing of Environment}, 178, 31--41.
+\bibitem{marengo} Marengo, J. A., Tomasella, J., Alves, L. M., Soares, W. R. y Rodriguez, D. A. (2011). The drought of 2010 in the context of historical droughts in the Amazon region. \emph{Geophysical Research Letters}, 38, L12703.
+\bibitem{sernanp} SERNANP (2026). \emph{Áreas naturales protegidas de administración nacional definitivas}. Consultado el 30 de diciembre de 2026. \url{https://geo.sernanp.gob.pe}
+\bibitem{terrain} Mapzen. \emph{Terrain Tiles}. Registry of Open Data on AWS. \url{https://registry.opendata.aws/terrain-tiles/}
+\bibitem{ne} Natural Earth. \emph{Admin 0}, \emph{Admin 1} y \emph{Roads}. \url{https://www.naturalearthdata.com}
+\bibitem{esri} Esri. \emph{World Imagery}. \url{https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9}
+\bibitem{qgis} QGIS Development Team (2026). \emph{QGIS Geographic Information System}, versión 3.44. Open Source Geospatial Foundation. \url{https://qgis.org}
+\end{thebibliography}
+
+\end{document}

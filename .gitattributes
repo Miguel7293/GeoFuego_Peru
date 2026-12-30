@@ -1,0 +1,5 @@
+# Datos originales: se guardan byte a byte, sin convertir finales de linea
+*.geojson -text
+*.csv -text
+*.gpkg binary
+*.qgz binary

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-label="GeoFuego Perú">
+  <title>GeoFuego Perú</title>
+  <rect x="10" y="10" width="236" height="236" rx="44" fill="#EDF1EE"/>
+  <rect x="164" y="26" width="54" height="54" rx="10" fill="none" stroke="#8FAE9F" stroke-width="4" transform="rotate(12 191 53)"/>
+  <rect x="30" y="34" width="34" height="34" rx="7" fill="none" stroke="#8FAE9F" stroke-width="4" transform="rotate(-14 47 51)"/>
+  <!-- cordillera -->
+  <path d="M24 206 L84 138 L112 168 L158 118 L232 206 Z" fill="#4F7361"/>
+  <!-- llama -->
+  <path d="M128 48 C136 84 176 104 176 150 C176 182 154 202 128 202 C102 202 80 182 80 150 C80 126 94 114 102 96 C108 108 114 112 118 112 C128 96 130 72 128 48 Z" fill="#E34948"/>
+  <path d="M130 122 C134 142 152 150 152 172 C152 190 142 202 128 202 C114 202 104 190 104 174 C104 160 112 154 116 144 C120 150 122 152 124 152 C130 142 131 132 130 122 Z" fill="#EDA100"/>
+</svg>
